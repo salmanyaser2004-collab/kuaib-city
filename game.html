@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>مدينة كُعَيْب ثلاثية الأبعاد · تحدّي التصنيف</title>
+<link rel="stylesheet" href="common.css">
+<style>
+html,body{overflow:hidden;background:#0d2240;touch-action:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;top:10px;left:10px;right:10px;display:flex;align-items:center;gap:8px;z-index:5;pointer-events:none}
+.hud .ttl{background:#ffffffe8;border-radius:16px;padding:7px 14px;font-weight:700;font-size:16px;box-shadow:0 4px 14px #0003;display:flex;align-items:center;gap:8px}
+.hud .ttl img{width:30px}
+.chip{background:#ffffffe8;border-radius:16px;padding:7px 12px;font-weight:700;font-size:16px;box-shadow:0 4px 14px #0003}
+.chip.st{color:#b7791f}
+.sp{flex:1}
+.ib{pointer-events:auto;border:0;background:#ffffffe8;border-radius:14px;width:44px;height:44px;font-size:21px;box-shadow:0 4px 14px #0003}
+.card{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:min(620px,94vw);background:#fffffff0;border-radius:24px;box-shadow:0 14px 40px #0006;padding:12px 16px 12px 12px;display:none;align-items:center;gap:12px;z-index:5}
+.card.on{display:flex;animation:up .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes up{from{transform:translate(-50%,40px);opacity:0}}
+.card img{width:84px;height:84px;object-fit:contain;background:radial-gradient(#fff,#e9f1ff);border-radius:18px;flex:none}
+.card .t{flex:1}
+.card .q{font-size:clamp(18px,3.6vw,23px);font-weight:700;line-height:1.45}
+.card .h{font-size:15px;color:#5a6b80}
+.card .fb{font-size:16px;font-weight:700;margin-top:4px;min-height:22px}
+.fb.ok{color:#1b8a3c}.fb.no{color:#c62828}
+.ov{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#2b6fd6cc,#0b1d3be8);padding:14px}
+.panel{background:#fff;border-radius:30px;max-width:620px;width:100%;text-align:center;padding:18px 22px 22px;box-shadow:0 20px 60px #0008;position:relative;animation:up2 .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes up2{from{transform:scale(.85);opacity:0}}
+.panel .kub{width:150px;margin:-80px auto 0;display:block;filter:drop-shadow(0 10px 12px #0005)}
+.panel h1{margin:4px 0 2px;font-size:clamp(24px,5vw,32px);color:#16407e}
+.panel .sub{font-size:17px;color:#47607f;margin-bottom:10px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.how div{background:#eef4fd;border-radius:16px;padding:10px 8px;font-size:14.5px;font-weight:700;color:#1f4f9a;line-height:1.5}
+.how b{display:block;font-size:22px}
+.btn{border:0;border-radius:18px;padding:13px 26px;font-size:20px;font-weight:700;margin:6px 4px;box-shadow:0 5px 0 #0003}
+.btn.go{background:linear-gradient(160deg,#ffcc33,#ff9100);color:#4a2500}
+.btn.vr{background:linear-gradient(160deg,#7c5cff,#4b2fd0);color:#fff}
+.btn.alt{background:#eef4fd;color:#1f4f9a}
+.load{height:12px;background:#e6edf7;border-radius:9px;overflow:hidden;margin:12px 0 4px}
+.load b{display:block;height:100%;width:0;background:linear-gradient(90deg,#5b9bf0,#26c6b0);transition:width .3s}
+.lt{font-size:14px;color:#6b7c93}
+.stars{font-size:46px;letter-spacing:8px}.stars i{font-style:normal;color:#dde3ec}.stars i.on{color:#ffc107;animation:up2 .5s backwards}
+.big{font-size:22px;font-weight:700;margin:6px 0}
+.band{display:inline-block;border-radius:14px;padding:6px 18px;font-weight:700;font-size:19px}
+.ret{position:fixed;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;z-index:6;display:none;pointer-events:none;background:conic-gradient(#ffcc33 calc(var(--p,0)*1turn),#ffffff55 0);-webkit-mask:radial-gradient(circle,transparent 13px,#000 14px);mask:radial-gradient(circle,transparent 13px,#000 14px)}
+.ret::after{content:"";position:absolute;left:19px;top:19px;width:6px;height:6px;border-radius:50%;background:#fff}
+body.vr .ret{display:block}body.vr .hud .ttl,body.vr .hud .chip,body.vr .card{display:none!important}
+.vx{display:none}body.vr .vx{display:block}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:8}
+@media(max-width:560px){.how{grid-template-columns:1fr}.hud .ttl span{display:none}.card img{width:64px;height:64px}}
+</style>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas><canvas id="fx"></canvas>
+<div class="ret" id="r1"></div><div class="ret" id="r2"></div>
+<div class="hud">
+  <div class="ttl"><img src="ic_goal.png" alt=""><span>مدينة كُعَيْب ثلاثية الأبعاد</span></div>
+  <div class="chip" id="round">الجولة ٠ من ١٢</div><div class="chip st" id="stars">★ ٠</div>
+  <div class="sp"></div>
+  <button class="ib vx" id="exitvr" title="خروج من النظارة">✕</button>
+  <button class="ib" id="mus" title="الموسيقى">🔊</button>
+  <button class="ib" id="vrb" title="نظارة الواقع الافتراضي">🥽</button>
+  <button class="ib" id="fs" title="ملء الشاشة">⛶</button>
+</div>
+<div class="card" id="card"><img id="cimg" src="ob_basketball.png" alt=""><div class="t"><div class="q" id="cq"></div><div class="h">دوّر المدينة بإصبعك، ثم اضغط المبنى الذي له الشكل نفسه.</div><div class="fb" id="cfb"></div></div></div>
+<div class="ov" id="start"><div class="panel">
+  <img class="kub" src="kub_wave.png" alt="كُعَيْب">
+  <h1>مدينة كُعَيْب ثلاثية الأبعاد</h1>
+  <div class="sub">تحدّي التصنيف: أعِد كل شيء إلى مبنى المجسّم الذي يمثّله!</div>
+  <div class="how"><div><b>👆</b>دوِّر المدينة وكبّرها بإصبعك</div><div><b>🏛️</b>اضغط مبنى المجسّم الذي يشبهه الشيء الطائر</div><div><b>⭐</b>١٠ من ١٢ من المحاولة الأولى = حقّقتَ الهدف</div></div>
+  <div class="load"><b id="lb"></b></div><div class="lt" id="lt">جارٍ بناء المدينة…</div>
+  <button class="btn go" id="play" disabled>ابدأ اللعب ▶</button><button class="btn vr" id="playvr" disabled>العب بنظارة VR 🥽</button>
+</div></div>
+<div class="ov" id="end" style="display:none"><div class="panel">
+  <img class="kub" src="kub_star.png" alt="">
+  <h1 id="et">أحسنت يا باني المدينة!</h1>
+  <div class="stars" id="es"></div>
+  <div class="big" id="er"></div>
+  <div class="band" id="eb"></div>
+  <p class="sub" id="em"></p>
+  <button class="btn go" id="again">العب مرة أخرى ↺</button><a class="btn alt" href="quiz.html?id=L12" style="display:inline-block;text-decoration:none">تقييم الهدف ◀</a><a class="btn alt" href="index.html" style="display:inline-block;text-decoration:none">كل الأنشطة</a>
+</div></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from './GLTFLoader.js';
+import { OrbitControls } from './OrbitControls.js';
+import { MeshoptDecoder } from './meshopt_decoder.module.js';
+import { StereoEffect } from './StereoEffect.js';
+
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const $ = id => document.getElementById(id);
+const SOLID = { sphere: 'الكرة', cube: 'المكعّب', pyramid: 'الهرم', cone: 'المخروط', cylinder: 'الأسطوانة', prism: 'متوازي المستطيلات' };
+const HINT = { sphere: 'انظر: مستديرة من كل جهة، ليس لها رأس ولا قاعدة.', cube: 'انظر: كل سطوحه مربعات متساوية.', pyramid: 'انظر: قاعدته مربعة وسطوحه مثلثات تلتقي في رأس.', cone: 'انظر: له قاعدة دائرية واحدة ورأس مدبّب.', cylinder: 'انظر: له قاعدتان دائريتان وجنب منحنٍ.', prism: 'انظر: سطوحه مستطيلات، فهو ليس مكعّبًا.' };
+const ITEMS = [['basketball', 'كرة السلة', 'sphere'], ['orange', 'البرتقالة', 'sphere'], ['dice', 'حجر النرد', 'cube'], ['gift', 'صندوق الهدية', 'cube'], ['pyramids', 'الأهرامات', 'pyramid'], ['tent', 'الخيمة الهرمية', 'pyramid'], ['icecream', 'قمع المثلّجات', 'cone'], ['partyhat', 'قبعة الحفلة', 'cone'], ['can', 'علبة العصير', 'cylinder'], ['candle', 'الشمعة', 'cylinder'], ['book', 'الكتاب', 'prism'], ['tissue', 'علبة المناديل', 'prism']];
+
+// ---------- renderer and scene
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const sky = document.createElement('canvas'); sky.width = 16; sky.height = 512; { const g = sky.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#1c4fa8'); gr.addColorStop(.45, '#5fa8f0'); gr.addColorStop(.75, '#ffd6e8'); gr.addColorStop(1, '#ffe9b8'); g.fillStyle = gr; g.fillRect(0, 0, 16, 512); }
+const skyT = new THREE.CanvasTexture(sky); skyT.colorSpace = THREE.SRGBColorSpace; scene.background = skyT;
+const camera = new THREE.PerspectiveCamera(45, 1, .1, 400);
+camera.position.set(0, 20, 30);
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(0, 1.2, 0); controls.enableDamping = true; controls.minDistance = 6; controls.maxDistance = 22; controls.maxPolarAngle = 1.38; controls.enablePan = false; controls.enabled = false;
+scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+const stereo = new StereoEffect(renderer); stereo.setEyeSeparation(.06);
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); stereo.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); fx.width = w; fx.height = h; }
+
+// floating sparkles around the island
+const spark = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, '#fff'); gr.addColorStop(.3, '#fff6c8'); gr.addColorStop(1, '#fff0'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); return t; })();
+const dust = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: 600 }, (_, i) => i % 3 === 1 ? Math.random() * 10 - 2 : (Math.random() - .5) * 30), 3)), new THREE.PointsMaterial({ map: spark, size: .18, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+scene.add(dust);
+
+// ---------- load the city
+let mixer, city; const nodes = {}, home = {}, pickables = [];
+const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+loader.load('city.glb', g => {
+  city = g.scene; scene.add(city);
+  { const bx = new THREE.Box3().setFromObject(city), sz = bx.getSize(new THREE.Vector3()); const f = 12.5 / Math.max(sz.x, sz.z); city.scale.multiplyScalar(f); city.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(city); window.__box = [sz.x, sz.y, sz.z, f, b2.min.y, b2.max.y]; }
+  city.traverse(o => { if (o.name) nodes[o.name] = o; });
+  const clip = g.animations[0];
+  if (clip) { clip.tracks = clip.tracks.filter(t => !/^o_/.test(t.name)); mixer = new THREE.AnimationMixer(city); mixer.clipAction(clip).play(); }
+  for (const [k] of ITEMS) { const o = nodes['o_' + k]; if (!o) continue; home[k] = { p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone(), parent: o.parent }; o.visible = false; }
+  for (const s of Object.keys(SOLID)) for (const pre of ['b_', 'lab_']) { const n = nodes[pre + s]; if (n) n.traverse(m => { if (m.isMesh) { m.userData.solid = s; pickables.push(m); } }); }
+  $('lb').style.width = '100%'; $('lt').textContent = 'المدينة جاهزة!'; $('play').disabled = $('playvr').disabled = false;
+}, e => { if (e.total) $('lb').style.width = (90 * e.loaded / e.total) + '%'; }, err => { $('lt').textContent = 'تعذّر تحميل المدينة، أعد تحميل الصفحة.'; console.error(err); });
+
+// ---------- 3D sign above Kuaib (also visible inside the VR glasses)
+const signC = document.createElement('canvas'); signC.width = 1024; signC.height = 256;
+const signT = new THREE.CanvasTexture(signC); signT.colorSpace = THREE.SRGBColorSpace;
+const sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: signT, transparent: true, depthTest: false }));
+sign.scale.set(4.4, 1.1, 1); sign.position.set(0, 6.3, 2.4); sign.renderOrder = 9; scene.add(sign); sign.visible = false;
+function drawSign(line1, line2, col = '#16407e') {
+  const g = signC.getContext('2d'); g.clearRect(0, 0, 1024, 256);
+  g.fillStyle = '#ffffffee'; g.beginPath(); g.roundRect(20, 20, 984, 216, 60); g.fill(); g.lineWidth = 10; g.strokeStyle = '#ffcc33'; g.stroke();
+  g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = col; g.font = '700 76px Tj, sans-serif'; g.fillText(line1, 512, 118);
+  g.fillStyle = '#4d6585'; g.font = '700 50px Tj, sans-serif'; g.fillText(line2, 512, 196); signT.needsUpdate = true;
+}
+const ring = new THREE.Mesh(new THREE.TorusGeometry(.9, .06, 12, 64), new THREE.MeshBasicMaterial({ color: 0xffd447 }));
+ring.rotation.x = Math.PI / 2; ring.position.set(0, 2.8, 2.3); ring.visible = false; scene.add(ring);
+const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: spark, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .8 }));
+halo.scale.set(3.2, 3.2, 1); halo.position.set(0, 3.55, 2.3); halo.visible = false; scene.add(halo);
+
+// ---------- sounds
+let ac, music = new Audio('city_tune.mp3'), musicOn = true; music.loop = true; music.volume = .35;
+const tone = (f, t, d, type = 'sine', v = .18) => { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, ac.currentTime + t); g.gain.linearRampToValueAtTime(v, ac.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + t + d); o.connect(g).connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + d + .05); };
+const sOk = () => { tone(660, 0, .25, 'triangle'); tone(880, .12, .35, 'triangle'); tone(1320, .24, .5, 'sine', .1); };
+const sNo = () => { tone(220, 0, .3, 'sawtooth', .07); tone(160, .15, .35, 'sawtooth', .07); };
+const sWin = () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i * .14, .4, 'triangle', .16));
+const sWhoosh = () => { for (let i = 0; i < 6; i++) tone(300 + i * 90, i * .05, .12, 'sine', .05); };
+$('mus').onclick = () => { musicOn = !musicOn; $('mus').textContent = musicOn ? '🔊' : '🔈'; musicOn ? music.play().catch(() => {}) : music.pause(); };
+$('fs').onclick = () => { const d = document.documentElement; document.fullscreenElement ? document.exitFullscreen() : (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); };
+
+// ---------- 2D confetti layer
+const fx = $('fx'), cx = fx.getContext('2d'); let parts = [];
+function burst(n = 120, x = innerWidth / 2, y = innerHeight / 3) { for (let i = 0; i < n; i++) parts.push({ x, y, vx: (Math.random() - .5) * 14, vy: -Math.random() * 12 - 3, s: 6 + Math.random() * 7, c: ['#ffcc33', '#ff6b6b', '#26c6b0', '#5b9bf0', '#9b7bff'][i % 5], r: Math.random() * 6, l: 90 + Math.random() * 40 }); }
+
+// ---------- 3D star bursts
+const fxs = [];
+function starBurst(pos, color = 0xffd447) {
+  const n = 40, geo = new THREE.BufferGeometry(), p = new Float32Array(n * 3), v = [];
+  for (let i = 0; i < n; i++) { p.set([pos.x, pos.y, pos.z], i * 3); v.push(new THREE.Vector3((Math.random() - .5) * 4, Math.random() * 4 + 1, (Math.random() - .5) * 4)); }
+  geo.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: spark, color, size: .55, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  scene.add(pts); fxs.push({ pts, v, t: 0 });
+}
+const tweens = [];
+const tween = (d, fn, done) => tweens.push({ t: 0, d, fn, done });
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+// ---------- game
+let order = [], round = 0, firstTry = 0, tries = 0, busy = false, cur = null, started = false;
+const PRES = new THREE.Vector3(0, 3.5, 2.3);
+function hud() { $('round').textContent = `الجولة ${AR(Math.min(round + 1, 12))} من ١٢`; $('stars').textContent = `★ ${AR(firstTry)}`; }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function startGame(withVR) {
+  $('start').style.display = 'none'; $('end').style.display = 'none';
+  if (musicOn) music.play().catch(() => {});
+  for (const [k] of ITEMS) { const o = nodes['o_' + k]; if (o) { o.visible = false; const h = home[k]; h.parent.add(o); o.position.copy(h.p); o.quaternion.copy(h.q); o.scale.copy(h.s); } }
+  order = shuffle(ITEMS.slice()); round = 0; firstTry = 0; started = true;
+  if (withVR) enterVR(); else { const from = camera.position.clone(), to = new THREE.Vector3(0, 7.6, 13.6); tween(1.6, t => { camera.position.lerpVectors(from, to, ease(t)); camera.lookAt(controls.target); }, () => { controls.enabled = true; }); }
+  ring.visible = halo.visible = sign.visible = true; next();
+}
+function next() {
+  hud(); busy = false; tries = 0;
+  if (round >= order.length) return finish();
+  const [k, nm] = order[round]; cur = order[round];
+  const o = nodes['o_' + k]; const h = home[k];
+  scene.attach(o); o.position.copy(PRES).add(new THREE.Vector3(0, -2.5, 0)); o.scale.copy(h.s).multiplyScalar(.1); o.visible = true;
+  tween(.6, t => { o.position.y = PRES.y - 2.5 * (1 - ease(t)); o.scale.copy(h.s).multiplyScalar(.1 + 2.1 * ease(t)); });
+  sWhoosh();
+  $('cimg').src = `ob_${k}.png`; $('cq').textContent = `أين يسكن «${nm}»؟`; $('cfb').textContent = ''; $('cfb').className = 'fb';
+  $('card').classList.remove('on'); void $('card').offsetWidth; $('card').classList.add('on');
+  drawSign(`أين يسكن «${nm}»؟`, 'اضغط مبنى المجسّم الذي له شكله');
+}
+function choose(solid) {
+  if (!started || busy || !cur) return;
+  const [k, nm, ans] = cur; tries++;
+  const b = nodes['b_' + solid], lab = nodes['lab_' + solid];
+  if (solid === ans) {
+    busy = true; if (tries === 1) firstTry++; sOk();
+    const o = nodes['o_' + k], h = home[k];
+    const from = o.position.clone(), to = h.parent.localToWorld(h.p.clone()), mid = from.clone().lerp(to, .5).add(new THREE.Vector3(0, 3, 0)); const s0 = o.scale.clone();
+    tween(1.05, t => { const e = ease(t); const a = from.clone().lerp(mid, e), c = mid.clone().lerp(to, e); o.position.copy(a.lerp(c, e)); o.scale.copy(s0).lerp(h.s, e); o.rotation.y += .25; },
+      () => { h.parent.attach(o); o.position.copy(h.p); o.quaternion.copy(h.q); o.scale.copy(h.s); starBurst(to.clone().add(new THREE.Vector3(0, .6, 0))); });
+    if (lab) { const s = lab.scale.clone(); tween(.8, t => lab.scale.copy(s).multiplyScalar(1 + .35 * Math.sin(Math.PI * t))); starBurst(lab.getWorldPosition(new THREE.Vector3()), 0xfff3a0); }
+    $('cfb').className = 'fb ok'; $('cfb').textContent = tries === 1 ? `✔ صحيح! «${nm}» شكله ${SOLID[ans]}. نجمة جديدة ★` : `✔ صحيح! «${nm}» شكله ${SOLID[ans]}.`;
+    drawSign(`✔ صحيح! شكله ${SOLID[ans]}`, tries === 1 ? 'نجمة جديدة لك ★' : 'أحسنت', '#1b8a3c');
+    if (!vr) { const p = to.clone().project(camera); burst(36, (p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight); }
+    round++; setTimeout(next, 1700);
+  } else {
+    sNo();
+    if (b) { const r0 = b.rotation.y; tween(.5, t => { b.rotation.y = r0 + Math.sin(t * Math.PI * 6) * .12 * (1 - t); }, () => b.rotation.y = r0); }
+    if (lab) starBurst(lab.getWorldPosition(new THREE.Vector3()), 0xff5252);
+    $('cfb').className = 'fb no'; $('cfb').textContent = `✘ «${nm}» ليس ${SOLID[solid]}. ${HINT[ans]}`;
+    drawSign(`✘ ليس ${SOLID[solid]}، حاول مرة أخرى`, HINT[ans].replace('انظر: ', ''), '#c62828');
+  }
+}
+function finish() {
+  started = false; cur = null; $('card').classList.remove('on'); sign.visible = ring.visible = halo.visible = false; if (vr) exitVR();
+  const n = firstTry, st = n >= 12 ? 3 : n >= 10 ? 2 : n >= 6 ? 1 : 0;
+  $('es').innerHTML = [0, 1, 2].map(i => `<i class="${i < st ? 'on' : ''}" style="animation-delay:${.3 + i * .25}s">★</i>`).join('');
+  $('er').textContent = `صنّفتَ ${AR(n)} من ١٢ تصنيفًا صحيحًا من المحاولة الأولى`;
+  const ok = n >= 10; $('et').textContent = ok ? 'أحسنت يا باني المدينة!' : 'اقتربتَ يا صديقي!';
+  $('eb').textContent = n === 12 ? 'يفوق الهدف' : ok ? 'حقّقتَ هدف الدرس!' : 'لم يتحقق الهدف بعد';
+  $('eb').style.cssText = ok ? 'background:#e3f8e9;color:#17692f' : 'background:#fff0e0;color:#9a4b00';
+  $('em').textContent = ok ? 'كل شيء عاد إلى مبنى مجسّمه، واكتملت مدينتي! انتقل الآن إلى تقييم الهدف.' : 'المطلوب ١٠ من ١٢. انظر إلى الشكل لا إلى اللون، ثم العب مرة أخرى.';
+  $('end').style.display = 'flex'; if (ok) { sWin(); burst(240); setTimeout(() => burst(160, innerWidth * .25, innerHeight * .3), 450); setTimeout(() => burst(160, innerWidth * .75, innerHeight * .3), 850); } else tone(440, 0, .3);
+  controls.autoRotate = true; controls.autoRotateSpeed = 1.2;
+}
+$('play').onclick = () => { controls.autoRotate = false; startGame(false); };
+$('playvr').onclick = () => { controls.autoRotate = false; startGame(true); };
+$('again').onclick = () => { controls.autoRotate = false; startGame(vrWanted); };
+
+// ---------- picking with finger or mouse
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null, hover = null;
+function pick(x, y) { ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(pickables, false)[0]; return h ? h.object.userData.solid : null; }
+canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; ac || tone(1, 0, .01, 'sine', 0); });
+canvas.addEventListener('pointerup', e => { if (vr || !down) return; if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 8) { const s = pick(e.clientX, e.clientY); if (s) choose(s); } down = null; });
+canvas.addEventListener('pointermove', e => { if (vr) return; const s = pick(e.clientX, e.clientY); canvas.style.cursor = s && started ? 'pointer' : 'grab'; setHover(s); });
+function setHover(s) { if (s === hover) return; if (hover) { const n = nodes['b_' + hover]; if (n) n.scale.setScalar(n.userData.s0 || 1); } hover = s; if (s) { const n = nodes['b_' + s]; if (n) { n.userData.s0 = n.userData.s0 || n.scale.x; n.scale.setScalar(n.userData.s0 * 1.05); } } }
+
+// ---------- VR glasses: split screen, head tracking, gaze to choose
+let vr = false, vrWanted = false, devQ = null, alpha0 = null, gaze = null, gazeT = 0;
+const zee = new THREE.Vector3(0, 0, 1), eul = new THREE.Euler(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(-Math.sqrt(.5), 0, 0, Math.sqrt(.5));
+function onOri(e) { if (e.alpha == null) return; if (alpha0 == null) alpha0 = e.alpha; const a = THREE.MathUtils.degToRad(e.alpha - alpha0), b = THREE.MathUtils.degToRad(e.beta), g = THREE.MathUtils.degToRad(e.gamma), or = THREE.MathUtils.degToRad(screen.orientation ? screen.orientation.angle : (window.orientation || 0)); devQ = devQ || new THREE.Quaternion(); eul.set(b, a, -g, 'YXZ'); devQ.setFromEuler(eul); devQ.multiply(q1); devQ.multiply(q0.setFromAxisAngle(zee, -or)); }
+async function enterVR() {
+  vr = vrWanted = true; document.body.classList.add('vr'); alpha0 = null; devQ = null;
+  try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch (e) {}
+  addEventListener('deviceorientation', onOri);
+  const d = document.documentElement; try { await (d.requestFullscreen || d.webkitRequestFullscreen).call(d); await screen.orientation.lock('landscape'); } catch (e) {}
+  camera.position.set(0, 4.2, 10.5); camera.lookAt(0, 1.6, 0); controls.enabled = true; resize();
+  $('r1').style.left = '25%'; $('r2').style.left = '75%';
+}
+function exitVR() { vr = false; document.body.classList.remove('vr'); removeEventListener('deviceorientation', onOri); devQ = null; try { document.fullscreenElement && document.exitFullscreen(); } catch (e) {} resize(); camera.position.set(0, 7.6, 13.6); controls.target.set(0, 1.2, 0); controls.update(); }
+$('vrb').onclick = () => { if (!started) { startGame(true); return; } vr ? (vrWanted = false, exitVR()) : enterVR(); };
+$('exitvr').onclick = () => { vrWanted = false; exitVR(); };
+
+// ---------- loop
+const clock = new THREE.Clock();
+addEventListener('resize', resize); resize();
+(function loop() {
+  requestAnimationFrame(loop);
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+  if (mixer) mixer.update(dt);
+  for (let i = tweens.length - 1; i >= 0; i--) { const w = tweens[i]; w.t = Math.min(1, w.t + dt / w.d); w.fn(w.t); if (w.t >= 1) { tweens.splice(i, 1); w.done && w.done(); } }
+  for (let i = fxs.length - 1; i >= 0; i--) { const f = fxs[i]; f.t += dt; const p = f.pts.geometry.attributes.position; f.v.forEach((v, j) => { v.y -= 5 * dt; p.setXYZ(j, p.getX(j) + v.x * dt, p.getY(j) + v.y * dt, p.getZ(j) + v.z * dt); }); p.needsUpdate = true; f.pts.material.opacity = 1 - f.t; if (f.t > 1) { scene.remove(f.pts); fxs.splice(i, 1); } }
+  if (cur && !busy) { const o = nodes['o_' + cur[0]]; if (o && o.parent === scene) { o.rotation.y += dt * 1.2; o.position.y = PRES.y + Math.sin(t * 2.2) * .12; } }
+  ring.rotation.z += dt; ring.scale.setScalar(1 + Math.sin(t * 3) * .05); halo.material.opacity = .55 + Math.sin(t * 2.5) * .2;
+  dust.rotation.y += dt * .02;
+  if (vr && devQ) { camera.quaternion.copy(devQ); } else controls.update();
+  if (vr && started) {
+    ray.setFromCamera(ndc.set(0, 0), camera); const h = ray.intersectObjects(pickables, false)[0]; const s = h ? h.object.userData.solid : null;
+    setHover(s); if (s && s === gaze && !busy) { gazeT += dt; if (gazeT > 1.5) { choose(s); gazeT = 0; gaze = null; } } else { gaze = s; gazeT = 0; }
+    $('r1').style.setProperty('--p', gazeT / 1.5); $('r2').style.setProperty('--p', gazeT / 1.5);
+  }
+  if (vr) stereo.render(scene, camera); else renderer.render(scene, camera);
+  if (parts.length || cx.__dirty) { cx.clearRect(0, 0, fx.width, fx.height); cx.__dirty = parts.length > 0; parts = parts.filter(p => p.l-- > 0); parts.forEach(p => { p.vy += .32; p.x += p.vx; p.y += p.vy; p.r += .2; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .66); cx.restore(); }); }
+  if (!started && !vr && controls.enabled === false && city) { camera.position.set(Math.sin(t * .15) * 26, 14, Math.cos(t * .15) * 26); camera.lookAt(0, 1, 0); }
+})();
+window.kuaib = { choose: s => choose(s), state: () => ({ round, firstTry, cur, started }) };
+document.fonts.load('700 40px Tj').then(() => drawSign('', ''));
+</script>
+</body>
+</html>

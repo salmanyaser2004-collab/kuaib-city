@@ -1,0 +1,5 @@
+@font-face{font-family:Tj;src:url(tajawal_400.ttf)}@font-face{font-family:Tj;font-weight:700;src:url(tajawal_700.ttf)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:Tj,system-ui,sans-serif;direction:rtl;color:#1d2a3a}
+button{font-family:inherit;cursor:pointer}
+.ltr{direction:ltr;unicode-bidi:isolate}
