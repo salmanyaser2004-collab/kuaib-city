@@ -118,7 +118,7 @@ scene.add(dust);
 // ---------- load the city
 let mixer, city; const nodes = {}, home = {}, pickables = [];
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-loader.load('city.glb', g => {
+loader.load('city2.glb', g => {
   city = g.scene; scene.add(city);
   { const bx = new THREE.Box3().setFromObject(city), sz = bx.getSize(new THREE.Vector3()); const f = 12.5 / Math.max(sz.x, sz.z); city.scale.multiplyScalar(f); city.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(city); window.__box = [sz.x, sz.y, sz.z, f, b2.min.y, b2.max.y]; }
   city.traverse(o => { if (o.name) nodes[o.name] = o; });
